@@ -14,11 +14,12 @@
     <circle cx="1040" cy="600" r="280" fill="#22d3ee" opacity=".06"/>
 
     <text x="60" y="52" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" font-size="13" font-weight="800" letter-spacing="3" fill="#7076a3">АРХИТЕКТУРА · СВЕРХУ ВНИЗ</text>
+    <text x="1140" y="52" font-family="ui-monospace,'Cascadia Mono',Consolas,monospace" font-size="12" font-weight="700" fill="#ffb454" text-anchor="end">1.1 · канал DEV</text>
 
     <g font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
       <rect x="60" y="76" width="1080" height="62" rx="14" fill="#4f8dff" fill-opacity=".10" stroke="#4f8dff" stroke-opacity=".38"/>
       <text x="82" y="104" font-size="16" font-weight="800" fill="#a9c6ff">Документ и оболочка</text>
-      <text x="82" y="126" font-size="13" fill="#8a90c0">index.html · css/ (6 файлов) · manifest.webmanifest · sw.js · icons/</text>
+      <text x="82" y="126" font-size="13" fill="#8a90c0">index.html · css/ (7 файлов) · manifest.webmanifest · sw.js · icons/</text>
 
       <path d="M600 138 L600 168" stroke="#5b6090" stroke-width="1.6" marker-end="url(#arw)"/>
 
@@ -53,8 +54,8 @@
       <path d="M600 446 L600 474" stroke="#5b6090" stroke-width="1.6" marker-end="url(#arw)"/>
 
       <rect x="60" y="478" width="1080" height="76" rx="14" fill="#ffb454" fill-opacity=".10" stroke="#ffb454" stroke-opacity=".38"/>
-      <text x="82" y="504" font-size="15.5" font-weight="800" fill="#ffd6a0">js/core/ — 17 модулей общего назначения</text>
-      <text x="82" y="526" font-size="12.5" fill="#8a90c0">vfs · settings · audio · music · wallpaper · fullscreen · updates · notifications</text>
+      <text x="82" y="504" font-size="15.5" font-weight="800" fill="#ffd6a0">js/core/ — 18 модулей общего назначения</text>
+      <text x="82" y="526" font-size="12.5" fill="#8a90c0">vfs · settings · audio · music · wallpaper · fullscreen · updates · devbuild · notifications</text>
       <text x="82" y="545" font-size="12.5" fill="#8a90c0">dialogs · context · launch · icons · utils · bus · store · session · version</text>
 
       <path d="M600 554 L600 582" stroke="#5b6090" stroke-width="1.6" marker-end="url(#arw)"/>
@@ -73,5 +74,5 @@
       </g>
     </g>
   </g>
-  <rect x="0.5" y="0.5" width="1199" height="659" rx="22" fill="none" stroke="#7c6bff" stroke-opacity=".26"/>
+  <rect x=".5" y=".5" width="1199" height="659" rx="22" fill="none" stroke="#7c6bff" stroke-opacity=".26"/>
 </svg>

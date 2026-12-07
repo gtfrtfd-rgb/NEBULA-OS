@@ -12,11 +12,12 @@ import {paintScene,Wall} from '../core/wallpaper.js';
 import {FS,isHandheld} from '../core/fullscreen.js';
 import {DevBuild} from '../core/devbuild.js';
 import {WM} from '../wm.js';
-import {BUILD_LINE,KERNEL,CHANNEL_LABEL,IN_DEV} from '../core/version.js';
+import {BUILD_LINE,KERNEL,CHANNEL_LABEL,IN_DEV,RUNNING_BUILD,SERVER_BUILD} from '../core/version.js';
 
 export default {name:'Настройки',icon:'sliders',g:['#8a93c9','#4a5382'],w:730,h:560,minW:480,minH:400,single:true,
 mount(body,win,params){
   let section=params.section||'look',stTimer=null;
+  const running=RUNNING_BUILD.indexOf('__')===0?'':RUNNING_BUILD;
   body.innerHTML=`<div class="set"><div class="set-nav"></div><div class="set-body"></div></div>`;
   const nav=$('.set-nav',body),sb=$('.set-body',body);
   const SECTIONS=[['look','brush','Оформление'],['sound','vol','Звук'],['system','cpu','Система'],['about','info','О системе']];
@@ -47,10 +48,6 @@ mount(body,win,params){
     const b=$('.fs-now',sb);
     if(b){b.innerHTML=icon(FS.active()?'compress':'expand',13)+(FS.active()?' Выйти из полного экрана':' Включить сейчас');
       b.disabled=FS.standalone();}
-  }
-  function deployLine(){
-    const parts=(DevBuild.commitStamp||'').split('·').map(s=>s.trim());
-    return '';
   }
 
   function render(){renderNav();
@@ -146,11 +143,14 @@ mount(body,win,params){
       syncFsRow();refreshStorage();
     }
     else{
+      const stale=SERVER_BUILD&&running&&SERVER_BUILD!==running;
       sb.innerHTML=`<div class="set-h">О системе</div><div class="set-sub">Паспорт космического аппарата.</div>
       ${DevBuild.bannerHtml()}
       <div class="about-logo">${tileHtml({icon:'logo',g:['#7c6bff','#22d3ee']},58)}<div><b>NEBULA OS</b><span>${BUILD_LINE}</span></div></div>
       <dl class="about-grid">
         <dt>Канал</dt><dd>${IN_DEV?`<span style="color:var(--amber);font-weight:800">${esc(CHANNEL_LABEL)}</span>`:'стабильный'}</dd>
+        <dt>Публикация</dt><dd>${running?esc(running):'локальная сборка'}</dd>
+        ${stale?`<dt>На сервере</dt><dd><span style="color:var(--acc-text)">${esc(SERVER_BUILD)}</span> — обновите страницу</dd>`:''}
         <dt>Ядро</dt><dd>${KERNEL}</dd>
         <dt>Оболочка</dt><dd>NebulaShell 1.0</dd>
         <dt>Движок</dt><dd>Vanilla JS · Canvas 2D · Web Audio</dd>

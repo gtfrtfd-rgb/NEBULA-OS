@@ -90,6 +90,43 @@ jobs:
           echo "channel=$D" >> "$GITHUB_OUTPUT"
           echo "Версия $V «$C» · сборка $B согласована во всех файлах"
 
+      - name: README соответствует коду
+        run: |
+          set -euo pipefail
+          fail(){ echo "::error::$1"; exit 1; }
+
+          N=$(node -e "const s=require('fs').readFileSync('js/apps/terminal.js','utf8');const m=s.match(/const CMDS=\[([\s\S]*?)\];/);if(!m)process.exit(1);console.log(m[1].split(',').map(x=>x.trim()).filter(Boolean).length)")
+          M=$(find js -name '*.js' | wc -l | tr -d ' ')
+          K=$(find js/core -name '*.js' | wc -l | tr -d ' ')
+          A=$(find js/apps -name '*.js' | wc -l | tr -d ' ')
+          APPS=$((A-1))
+          CSS=$(find css -name '*.css' | wc -l | tr -d ' ')
+          echo "код: команд=$N модулей=$M ядро=$K приложений=$APPS css=$CSS"
+
+          grep -q "терминал знает $N команд" README.md      || fail "README: неверное число команд в описании (ожидается $N)"
+          grep -q "$N команд над той же ФС" README.md       || fail "README: неверное число команд в таблице приложений (ожидается $N)"
+          grep -q "Полный список команд ($N)" README.md     || fail "README: неверное число команд в списке (ожидается $N)"
+          grep -q "$M ES-модул" README.md                   || fail "README: неверное число модулей (ожидается $M)"
+          grep -q "$M ES-модул" docs/banner.svg             || fail "баннер: неверное число модулей (ожидается $M)"
+          grep -q "$CSS CSS-сло" README.md                  || fail "README: неверное число CSS-слоёв (ожидается $CSS)"
+          grep -q "$K модулей" README.md                    || fail "README: неверное число модулей ядра (ожидается $K)"
+          grep -q "$K модулей" docs/architecture.svg        || fail "схема: неверное число модулей ядра (ожидается $K)"
+          grep -q "css/ ($CSS файлов)" docs/architecture.svg || fail "схема: неверное число CSS-файлов (ожидается $CSS)"
+          grep -q "$APPS приложений" README.md              || fail "README: неверное число приложений (ожидается $APPS)"
+          grep -q "$APPS приложений" docs/architecture.svg  || fail "схема: неверное число приложений (ожидается $APPS)"
+
+          # каждая команда из CMDS должна быть в таблице README
+          node -e "
+            const fs=require('fs');
+            const s=fs.readFileSync('js/apps/terminal.js','utf8');
+            const cmds=s.match(/const CMDS=\[([\s\S]*?)\];/)[1].split(',').map(x=>x.trim().replace(/^'|'$/g,'')).filter(Boolean);
+            const r=fs.readFileSync('README.md','utf8');
+            const miss=cmds.filter(c=>!new RegExp('\`'+c+'[ \`\\\\\\\\|]').test(r));
+            if(miss.length){console.error('::error::README: команды не описаны: '+miss.join(', '));process.exit(1);}
+            console.log('Все '+cmds.length+' команд описаны в README');
+          "
+          echo "README согласован с кодом"
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
