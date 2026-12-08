@@ -5,6 +5,7 @@ import {bus} from '../core/bus.js';
 import {Audio} from '../core/audio.js';
 import {notify} from '../core/notifications.js';
 import {openContext} from '../core/context.js';
+import {promptDlg} from '../core/dialogs.js';
 import {openFileNode} from '../core/launch.js';
 import {normPath,parentPath,baseName,nodeAt,nodeSize,addNode,removeNode,restoreNode,renameNode,moveNodes,undoMoves,canMove,findPathById,recentFiles,mkDir,mkText} from '../core/vfs.js';
 
@@ -81,7 +82,7 @@ mount(body,win,params){
   function currentItems(){
     let list;
     if(recent)list=recentFiles(14).map(x=>x.node);
-    else{const dir=nodeAt(path);if(!dir||dir.type!=='dir'){path='/';dirId=dir?.id||null;return currentItems();}list=[...dir.children];}
+    else{const dir=nodeAt(path);if(!dir||dir.type!=='dir'){path='/';dirId=nodeAt('/')?.id||null;return currentItems();}list=[...dir.children];}
     if(query)list=list.filter(n=>nameOf(n).toLowerCase().includes(query.toLowerCase()));
     list.sort((a,b)=>{const da=a.type==='dir'?0:1,db=b.type==='dir'?0:1;if(da!==db)return da-db;
       let r=0;if(sort==='name')r=nameOf(a).localeCompare(nameOf(b),'ru');else if(sort==='mtime')r=a.mtime-b.mtime;else r=(a.type===b.type?nameOf(a).localeCompare(nameOf(b),'ru'):a.type.localeCompare(b.type));
@@ -154,13 +155,19 @@ mount(body,win,params){
     const it=$(`.fitem[data-id="${n.id}"]`,items);if(it)startRename(it,n);}
 
   /* ================= перетаскивание ================= */
+  /* один обход дерева на операцию вместо обхода на каждый выделенный объект */
+  function indexByIds(ids){
+    const want=new Set(ids),map=new Map();
+    const root=nodeAt('/');
+    const scan=n=>{if(want.has(n.id))map.set(n.id,n);if(n.type==='dir'&&map.size<want.size)n.children.forEach(scan);};
+    if(root)scan(root);
+    return map;
+  }
   function pathsFor(ids){
-    const out=[];
-    ids.forEach(id=>{const n=listed.find(x=>x.id===id)||nodeById(id);if(!n)return;const p=pathOf(n);if(p)out.push(p);});
+    const byId=indexByIds(ids),out=[];
+    ids.forEach(id=>{const n=listed.find(x=>x.id===id)||byId.get(id);if(!n)return;const p=pathOf(n);if(p)out.push(p);});
     return out;
   }
-  function nodeById(id){let found=null;const walkAll=(node)=>{if(found)return;if(node.id===id){found=node;return;}if(node.type==='dir')node.children.forEach(walkAll);};
-    const root=nodeAt('/');if(root)walkAll(root);return found;}
   function targetAt(x,y){
     const under=document.elementFromPoint(x,y);
     if(!under)return null;
@@ -168,8 +175,7 @@ mount(body,win,params){
     if(el2&&items.contains(el2)){
       const n=listed.find(z=>z.id===el2.dataset.id);
       if(!n||n.type!=='dir')return null;
-      const p=pathOf(n);
-      return mkTarget(p,nameOf(n),el2);
+      return mkTarget(pathOf(n),nameOf(n),el2);
     }
     el2=under.closest('.exp-nav');
     if(el2&&side.contains(el2)){
@@ -367,11 +373,13 @@ mount(body,win,params){
     const paths=pathsFor([...sel]);
     if(!paths.length)return;
     const dirs=[];
-    const collect=(node,p)=>{if(node.type==='dir'&&paths.every(sp=>canMove(sp,p)))dirs.push(p);
-      if(node.type==='dir')node.children.forEach(c=>collect(c,normPath(p+'/'+c.name)));};
+    const collect=(node,p)=>{
+      if(node.type!=='dir')return;
+      if(paths.every(sp=>canMove(sp,p)))dirs.push(p);
+      node.children.forEach(c=>collect(c,normPath(p+'/'+c.name)));
+    };
     const root=nodeAt('/');if(root)collect(root,'/');
     if(!dirs.length){notify('warn','Некуда перемещать','Нет подходящей папки.');return;}
-    const {promptDlg}=await import('../core/dialogs.js');
     const p=await promptDlg({title:'Переместить в папку',label:'Доступны: '+dirs.slice(0,6).join(', ')+(dirs.length>6?' …':''),value:dirs[0],ok:'Переместить'});
     if(!p)return;
     const d=normPath(p);

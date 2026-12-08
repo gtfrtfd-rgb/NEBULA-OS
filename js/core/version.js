@@ -1,6 +1,6 @@
 /* Единый источник версии — меняется только здесь */
 export const VERSION='1.1';
-export const BUILD='2026.11.24';
+export const BUILD='2026.12.08';
 export const CODENAME='Пульсар';
 export const KERNEL='6.2.0-nebula';
 
