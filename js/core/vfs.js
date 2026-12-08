@@ -78,7 +78,7 @@ function buildTree(records){
   return build(rootRec);
 }
 
-/* ---------- очередь записи (без лишнего перезаписывания поддеревьев) ---------- */
+/* ---------- очередь записи ---------- */
 function markNode(node){if(!node)return;dirty.add(node.id);deleted.delete(node.id);}
 function markSubtree(node){if(!node)return;markNode(node);if(node.type==='dir')node.children.forEach(markSubtree);}
 function markDeleted(node){const del=n=>{deleted.add(n.id);dirty.delete(n.id);if(n.type==='dir')n.children.forEach(del);};del(node);}
@@ -97,7 +97,6 @@ export function flushVfs(){
     const ids=[...dirty],dels=[...deleted];
     dirty.clear();deleted.clear();
     if(!ids.length&&!dels.length)return true;
-    /* один проход по дереву вместо поиска на каждый узел */
     const index=new Map();
     const scan=(n,pid)=>{index.set(n.id,[n,pid]);if(n.type==='dir')n.children.forEach(c=>scan(c,n.id));};
     scan(vfs,null);
@@ -115,7 +114,6 @@ export function flushVfs(){
         notify('error','Ошибка записи nebulaFS',e&&e.name==='QuotaExceededError'?'Хранилище браузера переполнено. Освободите место на диске.':'Не удалось записать файлы на диск. Изменения пока живут только в памяти.');}
       return false;
     }finally{
-      /* экспоненциальная пауза вместо бесконечного ретрая */
       if((dirty.size||deleted.size)&&failCount<=3)scheduleFlush(failCount?600*Math.pow(2,failCount):60);
     }
   })().finally(()=>{flushPromise=null;});
@@ -139,9 +137,9 @@ function seedVfs(){
   const imgs=seedImages();
   const root=mkDir('',[
     mkDir('Документы',[
-      mkText('readme.md',`# Добро пожаловать в NEBULA OS\n\nЭто полноценная операционная система, живущая в вашей вкладке браузера.\n\n## Что внутри\n- **Файлы** — проводник с папками, поиском и сортировкой\n- **Терминал** — настоящая оболочка: \`ls\`, \`cd\`, \`cat\`, \`tree\`, \`echo … > файл\`\n- **Графика** — рисование с кистями, фигурами и экспортом PNG\n- **Волна FM** — генеративная музыка, синтезируется прямо сейчас\n- **Сапёр** — классика с рекордами\n\n## Хранилище\n> Файлы лежат в **IndexedDB** — это десятки гигабайт вместо прежних 5 МБ localStorage.\n> Наберите \`df\` в терминале, чтобы увидеть реальную квоту.\n\nПеретащите окно к краю экрана, чтобы оно прилипло. Правый клик по рабочему столу откроет контекстное меню.\n\n---\nСделано с любовью к космосу ✦`),
+      mkText('readme.md',`# Добро пожаловать в NEBULA OS\n\nЭто полноценная операционная система, живущая в вашей вкладке браузера.\n\n## Что внутри\n- **Файлы** — проводник с папками, поиском и сортировкой\n- **Терминал** — настоящая оболочка: \`ls\`, \`cd\`, \`cat\`, \`tree\`, \`echo … > файл\`\n- **Графика** — рисование с кистями, фигурами и экспортом PNG\n- **Волна FM** — генеративная музыка, синтезируется прямо сейчас\n- **Сапёр** — классика с рекордами\n\n## Хранилище\n> Файлы лежат в **IndexedDB** — это десятки гигабайт вместо прежних 5 МБ localStorage.\n> Наберите \`df\` в терминале, чтобы увидеть реальную квоту.\n\nФайлы можно перетаскивать мышью или пальцем прямо в проводнике: на папку, на раздел слева или на крошку пути. Перетаскивание к краю экрана — оно прилипнет.\n\n---\nСделано с любовью к космосу ✦`),
       mkText('заметки.txt','Идеи для сегодняшнего вечера:\n\n1. Послушать «Пульсар» на Волне FM — бас отличный.\n2. Нарисовать свою туманность в Графике.\n3. В терминале набрать neofetch и df — узнать, сколько места осталось.\n4. Пройти Сапёра на «Любителе» быстрее 90 секунд.\n\nP.S. Команда sudo в терминале не сработает. Но попробовать стоит.'),
-      mkText('список дел.md','# Список дел\n\n- [x] Запустить NEBULA OS\n- [x] Осмотреть рабочий стол\n- [ ] Создать файл через терминал: echo привет > файл.txt\n- [ ] Сохранить рисунок в Изображения\n- [ ] Победить Сапёра\n- [ ] Сменить акцент на Магенту\n\n> Отмечайте пункты прямо здесь — Блокнот сохранит всё по Ctrl+S.'),
+      mkText('список дел.md','# Список дел\n\n- [x] Запустить NEBULA OS\n- [x] Осмотреть рабочий стол\n- [x] Перетащить файл в другую папку\n- [ ] Создать файл через терминал: echo привет > файл.txt\n- [ ] Сохранить рисунок в Изображения\n- [ ] Победить Сапёра\n\n> Отмечайте пункты прямо здесь — Блокнот сохранит всё по Ctrl+S.'),
     ]),
     mkDir('Изображения',[mkImg('аврора.png',imgs.aurora),mkImg('кольца.png',imgs.planet)]),
     mkDir('Музыка',[mkText('плейлист.txt','ВОЛНА FM — генеративный эфир\n\nАврора  — медленные пады, ре-минор, 62 BPM\nДрейф   — невесомость, фа-лидийский, 50 BPM\nПульсар — ритмичный бас, ля-минор, 96 BPM\nИон     — колокольчики, ре-мажор, 76 BPM\n\nМузыка не повторяется: каждая нота синтезируется\nWeb Audio прямо во время прослушивания.\n\nВ терминале: music play / music stop / music next')]),
@@ -247,6 +245,74 @@ export function renameNode(path,newName){
   if(fsMode==='indexeddb'){markNode(node);scheduleFlush();}
   bus.emit('vfs');return true;
 }
+
+/* Можно ли перенести путь в папку назначения: не в себя, не в потомка,
+   не туда, где он уже лежит. */
+export function canMove(srcPath,destDir){
+  const s=normPath(srcPath),d=normPath(destDir);
+  if(!s||s==='/')return false;
+  if(d===s||d.startsWith(s+'/'))return false;
+  if(parentPath(s)===d)return false;
+  const dest=nodeAt(d);
+  return !!(dest&&dest.type==='dir'&&nodeAt(s));
+}
+
+/* Перенос пачки узлов. Дети в IndexedDB не переписываются:
+   у перемещённого узла меняется только parentId и имя. */
+export function moveNodes(paths,destDir){
+  const dd=normPath(destDir);
+  const dest=nodeAt(dd);
+  if(!dest||dest.type!=='dir')return [];
+  const recs=[],seen=new Set();
+  for(const raw of paths){
+    const sp=normPath(raw);
+    if(!canMove(sp,dd))continue;
+    const node=nodeAt(sp);
+    if(!node||seen.has(node.id))continue;
+    /* нельзя тащить папку внутрь её же поддерева, даже если пути переупорядочены */
+    if(node.type==='dir'&&(dd===sp||dd.startsWith(sp+'/')))continue;
+    const from=parentPath(sp),par=nodeAt(from);
+    if(!par)continue;
+    const i=par.children.indexOf(node);
+    if(i<0)continue;
+    const oldName=node.name;
+    par.children.splice(i,1);
+    node.name=uniqueName(dest,oldName);
+    dest.children.push(node);
+    const now=Date.now();
+    par.mtime=now;dest.mtime=now;node.mtime=now;
+    seen.add(node.id);
+    if(fsMode==='indexeddb'){markNode(node);markNode(par);markNode(dest);}
+    recs.push({node,from,to:dd,oldName,newName:node.name,index:i});
+  }
+  if(recs.length){
+    if(fsMode==='indexeddb')scheduleFlush();
+    bus.emit('vfs');
+  }
+  return recs;
+}
+export function undoMoves(recs){
+  let done=0;
+  for(let k=recs.length-1;k>=0;k--){
+    const r=recs[k];
+    const cur=nodeAt(r.to),back=nodeAt(r.from);
+    if(!cur||!back||back.type!=='dir')continue;
+    const i=cur.children.indexOf(r.node);
+    if(i<0)continue;
+    cur.children.splice(i,1);
+    r.node.name=uniqueName(back,r.oldName);
+    back.children.splice(Math.min(r.index,back.children.length),0,r.node);
+    const now=Date.now();cur.mtime=now;back.mtime=now;r.node.mtime=now;
+    if(fsMode==='indexeddb'){markNode(r.node);markNode(cur);markNode(back);}
+    done++;
+  }
+  if(done){
+    if(fsMode==='indexeddb')scheduleFlush();
+    bus.emit('vfs');
+  }
+  return done;
+}
+
 export function findPathById(id,node=vfs,path='/'){if(!node)return null;if(node.id===id)return path;if(node.type==='dir'){for(const c of node.children){const r=findPathById(id,c,normPath(path+'/'+c.name));if(r)return r;}}return null;}
 export function walk(node,path,cb){if(!node)return;cb(node,path);if(node.type==='dir')node.children.forEach(c=>walk(c,normPath(path+'/'+c.name),cb));}
 export function recentFiles(n=8){const out=[];walk(vfs,'/',(node,p)=>{if(node.type!=='dir')out.push({node,path:p});});return out.sort((a,b)=>b.node.mtime-a.node.mtime).slice(0,n);}

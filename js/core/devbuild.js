@@ -11,10 +11,10 @@ import {VERSION,BUILD,CODENAME,CHANNEL_LABEL,CHANNEL_SHORT,IN_DEV,RUNNING_BUILD,
 const COMMIT=RUNNING_BUILD.indexOf('__')===0?'':RUNNING_BUILD;
 
 const ROADMAP=[
+  {s:'done',t:'Перетаскивание файлов между папками, разделами и крошками пути'},
   {s:'done',t:'Проводник: фиксированные ячейки и полные имена в подсказке'},
   {s:'done',t:'Терминал: подсказки опечаток по префиксу, клик подставляет команду'},
   {s:'done',t:'Обновления: честное сравнение своей сборки с серверной'},
-  {s:'wip',t:'Перетаскивание файлов между папками'},
   {s:'wip',t:'Блокнот с вкладками и автосохранением черновиков'},
   {s:'plan',t:'Импорт файлов с компьютера'},
   {s:'plan',t:'Синхронизация файловой системы между вкладками'},
@@ -78,7 +78,7 @@ export const DevBuild={
         <div class="dev-ver">${esc(VERSION)}</div>
         <div class="dev-meta"><b>«${esc(CODENAME)}»</b><span>сборка ${esc(BUILD)}</span><span>${COMMIT?'коммит '+esc(COMMIT):'локальная сборка'}</span></div>
       </div>
-      <p class="dev-note">Идёт работа над крупным обновлением. Ниже — что уже landed и что ещё в пути. Данные хранятся локально; при смене схемы хранилища возможен сброс.</p>
+      <p class="dev-note">Идёт работа над крупным обновлением. Ниже — что уже готово и что ещё в пути. Данные хранятся локально; при смене схемы хранилища возможен сброс.</p>
       <div class="dev-legend"><span class="ok">готово</span><span class="wip">в работе</span><span class="plan">в планах</span></div>
       <div class="dev-list">${rows}</div>
       <div class="dev-actions">
